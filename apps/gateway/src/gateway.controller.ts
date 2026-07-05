@@ -8,6 +8,7 @@ export class GatewayController {
 
   @Post('buy')
   buyBook(@Body() buyBookDto: BuyBookDto) {
+    console.log('GatewayController.buyBook() called with:', buyBookDto);
     return this.gatewayService.buyBook(buyBookDto);
   }
 }

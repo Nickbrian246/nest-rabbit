@@ -7,9 +7,8 @@ import { ProducerService } from './producer.service';
 export class ProducerController {
   constructor(private readonly producerService: ProducerService) {}
 
-  // Handles the request/response message coming from the gateway.
   @MessagePattern(BOOK_PATTERNS.BUY)
   buyBook(@Payload() buyBookDto: BuyBookDto) {
-    return this.producerService.sendBookBought(buyBookDto);
+    return this.producerService.buyBook(buyBookDto);
   }
 }

@@ -3,12 +3,48 @@
  * microservices agree on the same ports. Overridable via env vars later.
  */
 export const HTTP_PORTS = {
-  GATEWAY: 3000,
+  GATEWAY: 3020,
 } as const;
 
 export const TCP_PORTS = {
-  PRODUCER: 3001,
-  CONSUMER: 3002,
+  PRODUCER: 3021,
+  CONSUMER: 3022,
 } as const;
 
 export const TCP_HOST = '127.0.0.1';
+
+/**
+ * RabbitMQ connection used for the producer -> consumer "book.bought" hop.
+ * Credentials/host/port come from the same env vars docker-compose uses, so
+ * there is a single source of truth and no hardcoded secret. Set RABBITMQ_URL
+ * to override the whole URL (e.g. a managed broker). guest/guest is RabbitMQ's
+ * built-in default and only kicks in if the env is missing.
+ */
+const RMQ_USER = process.env.RABBITMQ_DEFAULT_USER ?? 'guest';
+const RMQ_PASS = process.env.RABBITMQ_DEFAULT_PASS ?? 'guest';
+const RMQ_HOST = process.env.RABBITMQ_HOST ?? 'localhost';
+const RMQ_PORT = process.env.RABBITMQ_PORT ?? '5672';
+
+export const RABBITMQ = {
+  URL:
+    process.env.RABBITMQ_URL ??
+    `amqp://${RMQ_USER}:${RMQ_PASS}@${RMQ_HOST}:${RMQ_PORT}`,
+  QUEUE: 'book_queue',
+
+  // Named topic exchange the producer publishes to and the consumer binds to.
+  // We moved OFF the default "" exchange on purpose: the default exchange is a
+  // built-in and cannot have an alternate exchange, so a named exchange is a
+  // prerequisite for the AE below. With a topic exchange the message pattern
+  // ("book.bought") is used as the AMQP routing key.
+  EXCHANGE: 'books_ex',
+  EXCHANGE_TYPE: 'topic',
+
+  // Alternate exchange (AE). When "books_ex" can't route a message to ANY queue
+  // (e.g. an unknown/typo'd routing key), RabbitMQ re-publishes it here instead
+  // of dropping it. A fanout AE catches everything regardless of routing key,
+  // and the durable catch-all queue below keeps those messages so they're never
+  // lost and can be inspected/replayed. Note: because the AE always accepts the
+  // message, `mandatory`/basic.return never fires while this queue is bound.
+  UNROUTABLE_EXCHANGE: 'books_unroutable_ae',
+  UNROUTABLE_QUEUE: 'books_unroutable_q',
+} as const;
