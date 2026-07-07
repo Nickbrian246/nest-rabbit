@@ -1,0 +1,21 @@
+// Shared wire contract for the "book.bought" event.
+//
+// This .proto is the single source of truth for the binary payload that
+// travels over RabbitMQ when the producer publishes and the consumer reads.
+// It mirrors the BookBoughtEvent interface (libs/common/src/interfaces).
+//
+// Contract rules (finance-grade — do NOT break these):
+//   - Never reuse or renumber an existing field tag. Add new fields with new
+//     tags; mark removed ones `reserved`. This keeps old persisted messages
+//     decodable after a deploy (schema evolution).
+syntax = "proto3";
+
+package book;
+
+message BookBought {
+  string bookId = 1;
+  string title = 2;
+  uint32 quantity = 3;
+  string buyerId = 4;
+  string boughtAt = 5; // ISO-8601 timestamp
+}

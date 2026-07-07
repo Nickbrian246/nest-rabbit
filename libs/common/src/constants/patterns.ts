@@ -10,3 +10,20 @@ export const BOOK_PATTERNS = {
   BUY: 'book.buy',
   BOUGHT: 'book.bought',
 } as const;
+
+/**
+ * Binding keys (topic wildcards) each consumer uses to subscribe on books_ex.
+ * NestJS uses the @EventPattern value as the AMQP binding key, so the wildcards
+ * live HERE, in the binding key — NEVER in the publish routing key (that stays
+ * literal, e.g. BOOK_PATTERNS.BOUGHT = "book.bought").
+ *
+ *   BOOKS  ("book.#")   -> consumer  : the whole "book" family (# = 0+ segments)
+ *   BOUGHT ("*.bought") -> consumerB : anything ending in ".bought" (* = 1 segment)
+ *
+ * A publish with routing key "book.bought" matches BOTH, so the SAME message is
+ * copied to book_queue AND sales — one emit, two queues, exchange fans it out.
+ */
+export const BINDING_KEYS = {
+  BOOKS: 'book.#',
+  BOUGHT: '*.bought',
+} as const;

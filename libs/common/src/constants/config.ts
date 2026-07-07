@@ -31,6 +31,13 @@ export const RABBITMQ = {
     `amqp://${RMQ_USER}:${RMQ_PASS}@${RMQ_HOST}:${RMQ_PORT}`,
   QUEUE: 'book_queue',
 
+  // Second consumer (consumerB) queue. Bound to the SAME topic exchange
+  // (books_ex) with binding key "*.bought" (BINDING_KEYS.BOUGHT). A publish with
+  // routing key "book.bought" matches BOTH this and QUEUE's "book.#", so the
+  // same message is copied to both queues. This exists to observe topic fan-out:
+  // same exchange, overlapping bindings, two independent queues.
+  SALES_QUEUE: 'sales',
+
   // Named topic exchange the producer publishes to and the consumer binds to.
   // We moved OFF the default "" exchange on purpose: the default exchange is a
   // built-in and cannot have an alternate exchange, so a named exchange is a

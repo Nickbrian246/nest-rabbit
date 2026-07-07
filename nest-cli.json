@@ -37,6 +37,15 @@
         "tsConfigPath": "apps/consumer/tsconfig.app.json"
       }
     },
+    "consumerB": {
+      "type": "application",
+      "root": "apps/consumerB",
+      "entryFile": "main",
+      "sourceRoot": "apps/consumerB/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/consumerB/tsconfig.app.json"
+      }
+    },
     "common": {
       "type": "library",
       "root": "libs/common",
