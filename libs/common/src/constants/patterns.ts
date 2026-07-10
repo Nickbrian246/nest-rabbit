@@ -12,6 +12,16 @@ export const BOOK_PATTERNS = {
 } as const;
 
 /**
+ * Pattern consumerB uses when it RE-PUBLISHES onto notifications_ex after it
+ * finishes digesting a "book.bought". This is the routing key on the SECOND
+ * hop (books_ex -> consumerB -> notifications_ex), kept literal like BOUGHT;
+ * the wildcard lives in BINDING_KEYS.NOTIFICATIONS on the consuming side.
+ */
+export const NOTIFICATION_PATTERNS = {
+  BOOK_BOUGHT: 'notification.book_bought',
+} as const;
+
+/**
  * Binding keys (topic wildcards) each consumer uses to subscribe on books_ex.
  * NestJS uses the @EventPattern value as the AMQP binding key, so the wildcards
  * live HERE, in the binding key — NEVER in the publish routing key (that stays
@@ -26,4 +36,8 @@ export const BOOK_PATTERNS = {
 export const BINDING_KEYS = {
   BOOKS: 'book.#',
   BOUGHT: '*.bought',
+  // The notifications app binds "notificaciones" to notifications_ex with this
+  // key. It matches NOTIFICATION_PATTERNS.BOOK_BOUGHT ("notification.book_bought")
+  // that consumerB re-publishes.
+  NOTIFICATIONS: 'notification.#',
 } as const;

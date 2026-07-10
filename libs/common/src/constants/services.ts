@@ -4,3 +4,6 @@
  */
 export const PRODUCER_SERVICE = 'PRODUCER_SERVICE';
 export const CONSUMER_SERVICE = 'CONSUMER_SERVICE';
+// Client consumerB uses to re-publish onto notifications_ex after it finishes
+// processing a "book.bought" (the consume-then-publish / re-publish hop).
+export const NOTIFICATIONS_SERVICE = 'NOTIFICATIONS_SERVICE';

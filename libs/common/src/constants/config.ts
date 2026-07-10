@@ -38,6 +38,11 @@ export const RABBITMQ = {
   // same exchange, overlapping bindings, two independent queues.
   SALES_QUEUE: 'sales',
 
+  // Consumer QoS: max unacked messages in flight PER consumer. With 1, the
+  // broker hands over one message and waits for our ack before sending the
+  // next — strict one-at-a-time processing (and fair dispatch across consumers).
+  PREFETCH: 1,
+
   // Named topic exchange the producer publishes to and the consumer binds to.
   // We moved OFF the default "" exchange on purpose: the default exchange is a
   // built-in and cannot have an alternate exchange, so a named exchange is a
@@ -54,4 +59,12 @@ export const RABBITMQ = {
   // message, `mandatory`/basic.return never fires while this queue is bound.
   UNROUTABLE_EXCHANGE: 'books_unroutable_ae',
   UNROUTABLE_QUEUE: 'books_unroutable_q',
+
+  // Second hop: after consumerB finishes digesting a "book.bought" off the
+  // "sales" queue, it re-publishes onto its OWN topic exchange for the
+  // notifications domain. A separate exchange (not books_ex) keeps the two
+  // concerns decoupled: books_ex owns "a book was bought", notifications_ex
+  // owns "someone should be notified". The "notificaciones" queue binds here.
+  NOTIFICATIONS_EXCHANGE: 'notifications_ex',
+  NOTIFICATIONS_QUEUE: 'notificaciones',
 } as const;

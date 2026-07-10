@@ -14,11 +14,16 @@ export class ConsumerController {
   // false, so we ack/nack by hand: ack removes it, nack(false,false) drops a
   // bad message.
   @EventPattern(BINDING_KEYS.BOOKS)
-  handleBookBought(@Payload() payload: string, @Ctx() context: RmqContext) {
+  async handleBookBought(
+    @Payload() payload: string,
+    @Ctx() context: RmqContext,
+  ) {
     const channel = context.getChannelRef();
     const originalMsg = context.getMessage();
     try {
-      this.consumerService.processBookBought(payload);
+      // await so the ack happens only AFTER processing (the 5s) completes —
+      // this is what makes prefetch=1 hold the next delivery until we ack.
+      await this.consumerService.processBookBought(payload);
       channel.ack(originalMsg);
     } catch (err) {
       this.logger.error(`Failed to process "${BINDING_KEYS.BOOKS}": ${err}`);

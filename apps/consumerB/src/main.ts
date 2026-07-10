@@ -25,6 +25,9 @@ async function bootstrap() {
         // Manual ack: the message leaves the queue only when we ack it, so a
         // crash mid-processing redelivers instead of losing it.
         noAck: false,
+        // Only ONE unacked message in flight at a time (per consumer). The next
+        // message is not delivered until we ack the current one.
+        prefetchCount: RABBITMQ.PREFETCH,
         retryAttempts: 5,
         retryDelay: 3000,
       },
